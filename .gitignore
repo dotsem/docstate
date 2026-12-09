@@ -1,2 +1,4 @@
 /specs
 /dist/
+coverage.out
+unit-tests.xml
