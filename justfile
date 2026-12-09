@@ -6,7 +6,7 @@ run:
     go run ./cmd/specs/
 
 lint:
-    golang-ci-lint run
+    golangci-lint run
 
 test:
     go test ./...
