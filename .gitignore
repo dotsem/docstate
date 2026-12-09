@@ -1,4 +1,5 @@
 /specs
 /dist/
+/bin/
 coverage.out
 unit-tests.xml

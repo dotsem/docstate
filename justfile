@@ -5,6 +5,9 @@ default:
 run:
     go run ./cmd/specs/
 
+build:
+    go build -o bin/specs ./cmd/specs/
+
 fmt:
     golangci-lint fmt
 
