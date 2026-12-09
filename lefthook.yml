@@ -1,0 +1,10 @@
+pre-commit:
+  parallel: false
+  jobs:
+    - name: format
+      glob: "*.go"
+      run: golangci-lint fmt
+      stage_fixed: true
+    - name: lint
+      glob: "*.go"
+      run: golangci-lint run
