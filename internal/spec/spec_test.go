@@ -45,8 +45,16 @@ func TestParse(t *testing.T) {
 		assert.Empty(t, got.Status)
 	})
 
+	t.Run("three to five digit numbers", func(t *testing.T) {
+		for _, num := range []string{"004", "0004", "00004"} {
+			got, err := Parse(num+"-foo.md", "# "+num+": Foo\nStatus: draft\n")
+			require.NoError(t, err, num)
+			assert.Equal(t, Spec{Number: num, Slug: "foo", Title: "Foo", Status: "draft"}, got)
+		}
+	})
+
 	t.Run("bad filename", func(t *testing.T) {
-		for _, name := range []string{"notes.md", "12-x.md", "0001.md", "0001-x.txt"} {
+		for _, name := range []string{"notes.md", "12-x.md", "000001-x.md", "0001.md", "0001-x.txt"} {
 			_, err := Parse(name, "# 0001: X\nStatus: draft\n")
 			assert.Error(t, err, name)
 		}

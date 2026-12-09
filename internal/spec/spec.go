@@ -17,7 +17,7 @@ type Spec struct {
 }
 
 var (
-	fileName = regexp.MustCompile(`^(\d{4})-(.+)\.md$`)
+	fileName = regexp.MustCompile(`^(\d{3,5})-(.+)\.md$`)
 	heading  = regexp.MustCompile(`^#\s+\d+:\s*(.*)$`)
 )
 
@@ -27,7 +27,7 @@ var (
 func Parse(name, content string) (Spec, error) {
 	m := fileName.FindStringSubmatch(name)
 	if m == nil {
-		return Spec{}, fmt.Errorf("parse %q: want NNNN-slug.md", name)
+		return Spec{}, fmt.Errorf("parse %q: want NNN[NN]-slug.md", name)
 	}
 	s := Spec{Number: m[1], Slug: m[2]}
 
