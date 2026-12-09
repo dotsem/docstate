@@ -47,6 +47,11 @@ func TestList(t *testing.T) {
 		assert.Equal(t, "done (#42)  0001  First\n", out)
 	})
 
+	t.Run("short status flag", func(t *testing.T) {
+		_, out, _ := run(t, fixture(t, sample), "-s", "draft")
+		assert.Equal(t, "draft  0002  Second\n", out)
+	})
+
 	t.Run("json", func(t *testing.T) {
 		_, out, _ := run(t, fixture(t, sample), "--json", "--status", "draft")
 		assert.Contains(t, out, `"number": "0002"`)
@@ -94,6 +99,13 @@ func TestLint(t *testing.T) {
 		root := fixture(t, sample)
 		code, _, _ := run(t, t.TempDir(), "lint", "--dir", filepath.Join(root, "docs", "specs"))
 		assert.Equal(t, ExitOK, code)
+	})
+
+	t.Run("dir flag works before the subcommand", func(t *testing.T) {
+		root := fixture(t, map[string]string{"0001-a.md": "# 0001: A\n"})
+		code, out, _ := run(t, t.TempDir(), "--dir", filepath.Join(root, "docs", "specs"), "lint")
+		assert.Equal(t, ExitLint, code)
+		assert.Equal(t, "0001-a.md: missing Status\n", out)
 	})
 }
 
