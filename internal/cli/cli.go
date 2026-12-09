@@ -3,7 +3,6 @@ package cli
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"runtime/debug"
@@ -12,6 +11,7 @@ import (
 	"github.com/dotsem/docstate/internal/find"
 	"github.com/dotsem/docstate/internal/render"
 	"github.com/dotsem/docstate/internal/spec"
+	"github.com/spf13/pflag"
 )
 
 // Exit codes returned by Run.
@@ -38,23 +38,18 @@ func version() string {
 
 // Run executes the specs command. cwd is where the spec directory lookup starts.
 func Run(args []string, cwd string, stdout, stderr io.Writer) int {
-	lint := len(args) > 0 && args[0] == "lint"
-	if lint {
-		args = args[1:]
-	}
-
-	fs := flag.NewFlagSet("specs", flag.ContinueOnError)
+	fs := pflag.NewFlagSet("specs", pflag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintln(stderr, "usage: specs [--status s] [--json] [--dir path]\n       specs lint [--dir path]\n       specs --version")
-		fs.PrintDefaults()
+		_, _ = fmt.Fprintln(stderr, "usage: specs [-s status] [--json] [--dir path]\n       specs lint [--dir path]\n       specs --version")
+		_, _ = fmt.Fprint(stderr, fs.FlagUsages())
 	}
-	status := fs.String("status", "", "only specs whose status starts with this (case-insensitive)")
+	status := fs.StringP("status", "s", "", "only specs whose status starts with this (case-insensitive)")
 	asJSON := fs.Bool("json", false, "print JSON instead of a table")
 	showVersion := fs.Bool("version", false, "print the version and exit")
 	dirFlag := fs.String("dir", "", "spec directory, instead of searching upwards from here")
 	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
+		if errors.Is(err, pflag.ErrHelp) {
 			return ExitOK
 		}
 		return ExitUsage
@@ -66,8 +61,13 @@ func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 		}
 		return ExitOK
 	}
-	if fs.NArg() > 0 {
-		return fail(stderr, fmt.Errorf("unknown argument %q", fs.Arg(0)))
+	rest := fs.Args()
+	lint := len(rest) > 0 && rest[0] == "lint"
+	if lint {
+		rest = rest[1:]
+	}
+	if len(rest) > 0 {
+		return fail(stderr, fmt.Errorf("unknown argument %q", rest[0]))
 	}
 
 	return execute(options{lint: lint, asJSON: *asJSON, status: *status, dir: *dirFlag}, cwd, stdout, stderr)
