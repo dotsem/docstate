@@ -9,9 +9,9 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/dotsem/specs/internal/find"
-	"github.com/dotsem/specs/internal/render"
-	"github.com/dotsem/specs/internal/spec"
+	"github.com/dotsem/docstate/internal/find"
+	"github.com/dotsem/docstate/internal/render"
+	"github.com/dotsem/docstate/internal/spec"
 )
 
 // Exit codes returned by Run.

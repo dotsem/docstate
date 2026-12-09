@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dotsem/specs/internal/cli"
+	"github.com/dotsem/docstate/internal/cli"
 )
 
 func main() {
