@@ -7,7 +7,7 @@ builds:
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     flags: [-trimpath]
-    ldflags: ["-s -w -X github.com/dotsem/docstate/internal/cli.Version={{.Version}}"]
+    ldflags: ["-s -w -X github.com/dotsem/specstate/internal/cli.Version={{.Version}}"]
 
 archives:
   - formats: [tar.gz]

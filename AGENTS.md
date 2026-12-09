@@ -1,6 +1,6 @@
-# Agents Rules for docstate
+# Agents Rules for specstate
 
-Go CLI that lists and lints numbered design docs (`docs/specs/NNN[NN]-slug.md`) and shows which state each one is in. Binary `specstate`, module `github.com/dotsem/docstate`. An `adrstate` command is planned in the same module (see [ROADMAP.md](ROADMAP.md)); nothing is generalized for it before it exists.
+Go CLI that lists and lints numbered design docs (`docs/specs/NNN[NN]-slug.md`) and shows which state each one is in. Binary `specstate`, module `github.com/dotsem/specstate`. An `adrstate` command is planned in the same module (see [ROADMAP.md](ROADMAP.md)); nothing is generalized for it before it exists.
 
 ## CRITICAL INSTRUCTIONS
 

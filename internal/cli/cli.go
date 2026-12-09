@@ -8,9 +8,9 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/dotsem/docstate/internal/find"
-	"github.com/dotsem/docstate/internal/render"
-	"github.com/dotsem/docstate/internal/spec"
+	"github.com/dotsem/specstate/internal/find"
+	"github.com/dotsem/specstate/internal/render"
+	"github.com/dotsem/specstate/internal/spec"
 	"github.com/spf13/pflag"
 )
 

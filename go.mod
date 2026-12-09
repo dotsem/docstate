@@ -1,4 +1,4 @@
-module github.com/dotsem/docstate
+module github.com/dotsem/specstate
 
 go 1.27.1
 

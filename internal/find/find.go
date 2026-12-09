@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dotsem/docstate/internal/spec"
+	"github.com/dotsem/specstate/internal/spec"
 )
 
 // TODO: find more elegant solution
