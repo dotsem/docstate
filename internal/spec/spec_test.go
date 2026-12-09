@@ -1,0 +1,54 @@
+package spec
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestParse(t *testing.T) {
+	t.Run("happy path", func(t *testing.T) {
+		got, err := Parse("0004-foo-bar.md", "# 0004: Foo bar\nStatus: draft\n\n## Why\n")
+		require.NoError(t, err)
+		assert.Equal(t, Spec{Number: "0004", Slug: "foo-bar", Title: "Foo bar", Status: "draft"}, got)
+	})
+
+	t.Run("status keeps the PR suffix", func(t *testing.T) {
+		got, err := Parse("0001-x.md", "# 0001: X\nStatus: done (#42)\n")
+		require.NoError(t, err)
+		assert.Equal(t, "done (#42)", got.Status)
+	})
+
+	t.Run("supersedes", func(t *testing.T) {
+		got, err := Parse("0005-x.md", "# 0005: X\nStatus: draft\nSupersedes: 0003\n")
+		require.NoError(t, err)
+		assert.Equal(t, "0003", got.Supersedes)
+	})
+
+	t.Run("crlf line endings", func(t *testing.T) {
+		got, err := Parse("0002-x.md", "# 0002: X\r\nStatus: approved\r\n\r\n## Why\r\n")
+		require.NoError(t, err)
+		assert.Equal(t, "approved", got.Status)
+		assert.Equal(t, "X", got.Title)
+	})
+
+	t.Run("status in the body is ignored", func(t *testing.T) {
+		got, err := Parse("0006-x.md", "# 0006: X\n\n## Why\nStatus: done\n")
+		require.NoError(t, err)
+		assert.Empty(t, got.Status)
+	})
+
+	t.Run("missing status is not an error", func(t *testing.T) {
+		got, err := Parse("0007-x.md", "# 0007: X\n")
+		require.NoError(t, err)
+		assert.Empty(t, got.Status)
+	})
+
+	t.Run("bad filename", func(t *testing.T) {
+		for _, name := range []string{"notes.md", "12-x.md", "0001.md", "0001-x.txt"} {
+			_, err := Parse(name, "# 0001: X\nStatus: draft\n")
+			assert.Error(t, err, name)
+		}
+	})
+}
