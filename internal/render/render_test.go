@@ -37,7 +37,7 @@ func TestJSON(t *testing.T) {
 		var buf bytes.Buffer
 		require.NoError(t, JSON(&buf, []spec.Spec{
 			{Number: "0001", Slug: "a", Title: "A", Status: "done"},
-			{Number: "0002", Slug: "b", Title: "B", Status: "draft", Supersedes: "0001"},
+			{Number: "0002", Slug: "b", Title: "B", Status: "draft", Supersedes: []string{"0001"}},
 		}))
 		want := `[
   {
@@ -51,7 +51,9 @@ func TestJSON(t *testing.T) {
     "slug": "b",
     "title": "B",
     "status": "draft",
-    "supersedes": "0001"
+    "supersedes": [
+      "0001"
+    ]
   }
 ]
 `

@@ -24,18 +24,37 @@ func Lint(specs []Spec, invalid []string) []Problem {
 	}
 
 	for _, s := range specs {
-		if s.Status == "" {
+		switch {
+		case s.problem != "":
+			problems = append(problems, Problem{s.File(), s.problem})
+		case s.Status == "":
 			problems = append(problems, Problem{s.File(), "missing Status"})
 		}
-		if f := first[s.Number]; f != s {
+		if f := first[s.Number]; f.File() != s.File() {
 			problems = append(problems, Problem{s.File(), fmt.Sprintf("duplicate number %s, also %s", s.Number, f.File())})
 		}
-		if _, ok := first[s.Supersedes]; s.Supersedes != "" && !ok {
-			problems = append(problems, Problem{s.File(), fmt.Sprintf("Supersedes %s does not exist", s.Supersedes)})
-		}
+		problems = append(problems, dangling(s, first)...)
 	}
 	for _, name := range invalid {
 		problems = append(problems, Problem{name, "name is not NNN[NN]-slug.md"})
+	}
+	return problems
+}
+
+// dangling reports every number s refers to that no spec has.
+func dangling(s Spec, known map[string]Spec) []Problem {
+	refs := []struct {
+		field string
+		nums  []string
+	}{{"Depends", s.Depends}, {"Supersedes", s.Supersedes}, {"SupersededBy", s.SupersededBy}}
+
+	var problems []Problem
+	for _, r := range refs {
+		for _, n := range r.nums {
+			if _, ok := known[n]; !ok {
+				problems = append(problems, Problem{s.File(), fmt.Sprintf("%s %s does not exist", r.field, n)})
+			}
+		}
 	}
 	return problems
 }
