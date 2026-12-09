@@ -26,15 +26,31 @@ func TestLint(t *testing.T) {
 
 	t.Run("dangling supersedes", func(t *testing.T) {
 		s := ok("0002", "b")
-		s.Supersedes = "0009"
+		s.Supersedes = []string{"0009"}
 		got := Lint([]Spec{ok("0001", "a"), s}, nil)
 		assert.Equal(t, []Problem{{File: "0002-b.md", Message: "Supersedes 0009 does not exist"}}, got)
 	})
 
 	t.Run("supersedes an existing spec", func(t *testing.T) {
 		s := ok("0002", "b")
-		s.Supersedes = "0001"
+		s.Supersedes = []string{"0001"}
 		assert.Empty(t, Lint([]Spec{ok("0001", "a"), s}, nil))
+	})
+
+	t.Run("dangling depends and superseded_by", func(t *testing.T) {
+		s := ok("0002", "b")
+		s.Depends = []string{"0001", "0008"}
+		s.SupersededBy = []string{"0009"}
+		got := Lint([]Spec{ok("0001", "a"), s}, nil)
+		assert.Equal(t, []Problem{
+			{File: "0002-b.md", Message: "Depends 0008 does not exist"},
+			{File: "0002-b.md", Message: "SupersededBy 0009 does not exist"},
+		}, got)
+	})
+
+	t.Run("a header problem replaces the missing Status report", func(t *testing.T) {
+		s := Spec{Number: "0001", Slug: "a", problem: "invalid frontmatter: unclosed"}
+		assert.Equal(t, []Problem{{File: "0001-a.md", Message: "invalid frontmatter: unclosed"}}, Lint([]Spec{s}, nil))
 	})
 
 	t.Run("misnamed files", func(t *testing.T) {

@@ -32,20 +32,20 @@ Go CLI that lists and lints numbered design docs (`docs/specs/NNN[NN]-slug.md`) 
 | `cmd/specstate/main.go` | Entry point only: `os.Getwd`, `cli.Run`, `os.Exit` |
 | `internal/cli` | Flags, subcommand dispatch, exit codes, `Version` (set via ldflags) |
 | `internal/find` | The only file I/O: locate the spec directory, load and sort specs |
-| `internal/spec` | Pure: `Parse` (header scan), `Lint` (structural checks), `Spec` type |
+| `internal/spec` | Pure: `Parse` and the `formats` list, `Lint` (structural checks), `Spec` type |
 | `internal/render` | Pure writers: table, JSON, lint problems |
 
 `/pkg` stays empty until something is deliberately meant to be imported by other modules.
 
 ## Behavior contracts
 
-- **Format**: `# NNN[NN]: Title`, then `Status:` and optional `Supersedes:` lines. Only the header, everything before the first `## `, is scanned.
+- **Formats**: `# NNN[NN]: Title` plus either YAML frontmatter (`status`, `pr`, `depends`, `supersedes`, `superseded_by`) or `Status:` and optional `Supersedes:` lines. Each file picks its format: the first entry in `spec.formats` that claims it reads it (a leading `---` means frontmatter, anything else is the old lines). A format that claims a file owns its errors, so broken frontmatter is a lint problem and never falls back. A new format is one entry in `formats` and must claim strictly. Only the header, everything before the first `## `, holds the title and the old lines.
 - **Status is free text.** Never validate its vocabulary: repos define their own (`draft`, `approved`, `done (#42)`). `--status` is a case-insensitive prefix match.
 - **Numbers are literal strings** (`004` and `0004` differ); only sorting is numeric.
 - **Directory lookup** walks up from the working directory over `find.layouts`, in priority order. A bare name (`specs`, `spec`) only counts if it holds a numbered spec, so unrelated folders don't match.
 - **Exit codes**: `0` ok, `1` lint found problems, `2` usage error or I/O failure.
-- **`lint` never judges status values.** It checks: missing `Status`, duplicate number, dangling `Supersedes`, misnamed `.md` files.
-- A new flag, layout or lint check updates `--help`, the README and its tests in the same change.
+- **`lint` never judges status values.** It checks: missing `Status`, malformed frontmatter, duplicate number, dangling `Depends`/`Supersedes`/`SupersededBy`, misnamed `.md` files.
+- A new flag, layout, format or lint check updates `--help`, the README, `skills/specstate/SKILL.md` and its tests in the same change.
 
 ## Go
 

@@ -52,6 +52,15 @@ func TestList(t *testing.T) {
 		assert.Equal(t, "draft  0002  Second\n", out)
 	})
 
+	t.Run("old and new header formats in one directory", func(t *testing.T) {
+		root := fixture(t, map[string]string{
+			"0001-old.md": "# 0001: Old\nStatus: done (#42)\n",
+			"0002-new.md": "---\nstatus: draft\npr: []\n---\n\n# 0002: New\n",
+		})
+		_, out, _ := run(t, root)
+		assert.Equal(t, "done (#42)  0001  Old\ndraft       0002  New\n", out)
+	})
+
 	t.Run("json", func(t *testing.T) {
 		_, out, _ := run(t, fixture(t, sample), "--json", "--status", "draft")
 		assert.Contains(t, out, `"number": "0002"`)
@@ -93,6 +102,13 @@ func TestLint(t *testing.T) {
 		code, out, _ := run(t, root, "lint")
 		assert.Equal(t, ExitLint, code)
 		assert.Equal(t, "0001-a.md: missing Status\nREADME.md: name is not NNN[NN]-slug.md\n", out)
+	})
+
+	t.Run("broken frontmatter exits 1", func(t *testing.T) {
+		root := fixture(t, map[string]string{"0001-a.md": "---\nstatus: draft\n\n# 0001: A\n"})
+		code, out, _ := run(t, root, "lint")
+		assert.Equal(t, ExitLint, code)
+		assert.Contains(t, out, "0001-a.md: invalid frontmatter")
 	})
 
 	t.Run("dir flag works after the subcommand", func(t *testing.T) {
