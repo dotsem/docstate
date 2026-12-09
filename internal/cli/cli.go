@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"runtime/debug"
 	"strings"
 
 	"github.com/dotsem/specs/internal/find"
@@ -20,6 +21,21 @@ const (
 	ExitUsage = 2
 )
 
+// Version is the release version, set at build time with -ldflags -X.
+var Version = "dev"
+
+// version prefers the ldflags value, then the module version that
+// "go install …@vX.Y.Z" embeds, so both install paths report something real.
+func version() string {
+	if Version != "dev" {
+		return Version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return Version
+}
+
 // Run executes the specs command. cwd is where the spec directory lookup starts.
 func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 	lint := len(args) > 0 && args[0] == "lint"
@@ -30,11 +46,12 @@ func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("specs", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintln(stderr, "usage: specs [--status s] [--json] [--dir path]\n       specs lint [--dir path]")
+		_, _ = fmt.Fprintln(stderr, "usage: specs [--status s] [--json] [--dir path]\n       specs lint [--dir path]\n       specs --version")
 		fs.PrintDefaults()
 	}
 	status := fs.String("status", "", "only specs whose status starts with this (case-insensitive)")
 	asJSON := fs.Bool("json", false, "print JSON instead of a table")
+	showVersion := fs.Bool("version", false, "print the version and exit")
 	dirFlag := fs.String("dir", "", "spec directory, instead of searching upwards from here")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -42,11 +59,29 @@ func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 		}
 		return ExitUsage
 	}
+	if *showVersion {
+		_, err := fmt.Fprintf(stdout, "specs %s\n", version())
+		if err != nil {
+			return fail(stderr, err)
+		}
+		return ExitOK
+	}
 	if fs.NArg() > 0 {
 		return fail(stderr, fmt.Errorf("unknown argument %q", fs.Arg(0)))
 	}
 
-	dir := *dirFlag
+	return execute(options{lint: lint, asJSON: *asJSON, status: *status, dir: *dirFlag}, cwd, stdout, stderr)
+}
+
+// options are the parsed flags that decide what execute does.
+type options struct {
+	lint, asJSON bool
+	status, dir  string
+}
+
+// execute loads the specs and writes the list or the lint problems.
+func execute(o options, cwd string, stdout, stderr io.Writer) int {
+	dir := o.dir
 	if dir == "" {
 		var err error
 		if dir, err = find.Dir(cwd); err != nil {
@@ -61,17 +96,17 @@ func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 	var out error
 	code := ExitOK
 	switch {
-	case lint:
+	case o.lint:
 		// shortcut: lint ignores --status and --json, add them when someone needs filtered lint output
 		problems := spec.Lint(specs, invalid)
 		if len(problems) > 0 {
 			code = ExitLint
 		}
 		out = render.Problems(stdout, problems)
-	case *asJSON:
-		out = render.JSON(stdout, withStatus(specs, *status))
+	case o.asJSON:
+		out = render.JSON(stdout, withStatus(specs, o.status))
 	default:
-		out = render.Table(stdout, withStatus(specs, *status))
+		out = render.Table(stdout, withStatus(specs, o.status))
 	}
 	if out != nil {
 		return fail(stderr, out)

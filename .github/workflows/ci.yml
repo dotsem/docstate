@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   go:
-    uses: dotactions/go/.github/workflows/ci.yml@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+    uses: dotactions/go/.github/workflows/ci.yml@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
     permissions:
       contents: read
       actions: read
@@ -34,6 +34,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dotactions/go/setup@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+      - uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
       # we don't use dotactions as it uploads a coverage report, which is already done by the ci workflow running on Linux
       - run: go test ./... 

@@ -1,0 +1,18 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: dotactions/go/.github/workflows/release.yml@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
+    permissions:
+      contents: write
