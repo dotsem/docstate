@@ -97,6 +97,24 @@ func TestLint(t *testing.T) {
 	})
 }
 
+func TestVersion(t *testing.T) {
+	old := Version
+	t.Cleanup(func() { Version = old })
+	Version = "1.2.3"
+
+	t.Run("prints the version without needing a spec directory", func(t *testing.T) {
+		code, out, _ := run(t, t.TempDir(), "--version")
+		assert.Equal(t, ExitOK, code)
+		assert.Equal(t, "specs 1.2.3\n", out)
+	})
+
+	t.Run("falls back to dev when nothing is known", func(t *testing.T) {
+		Version = "dev"
+		_, out, _ := run(t, t.TempDir(), "--version")
+		assert.Equal(t, "specs dev\n", out)
+	})
+}
+
 func TestUsageErrors(t *testing.T) {
 	t.Run("no spec directory", func(t *testing.T) {
 		code, out, errOut := run(t, t.TempDir())

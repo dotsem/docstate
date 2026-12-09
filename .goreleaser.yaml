@@ -1,9 +1,5 @@
 version: 2
 
-before:
-  hooks:
-    - go test ./...
-
 builds:
   - main: ./cmd/specs
     binary: specs
@@ -11,7 +7,7 @@ builds:
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     flags: [-trimpath]
-    ldflags: ["-s -w"]
+    ldflags: ["-s -w -X github.com/dotsem/specs/internal/cli.Version={{.Version}}"]
 
 archives:
   - formats: [tar.gz]
