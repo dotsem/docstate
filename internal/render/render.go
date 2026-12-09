@@ -7,7 +7,7 @@ import (
 	"io"
 	"text/tabwriter"
 
-	"github.com/dotsem/specs/internal/spec"
+	"github.com/dotsem/docstate/internal/spec"
 )
 
 // Table writes one "status  number  title" line per spec.
