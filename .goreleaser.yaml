@@ -1,8 +1,8 @@
 version: 2
 
 builds:
-  - main: ./cmd/specs
-    binary: specs
+  - main: ./cmd/specstate
+    binary: specstate
     env: [CGO_ENABLED=0]
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]

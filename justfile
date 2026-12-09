@@ -3,10 +3,10 @@ default:
     @just --list
 
 run:
-    go run ./cmd/specs/
+    go run ./cmd/specstate/
 
 build:
-    go build -o bin/specs ./cmd/specs/
+    go build -o bin/specstate ./cmd/specstate/
 
 fmt:
     golangci-lint fmt

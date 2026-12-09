@@ -1,6 +1,6 @@
 # Agents Rules for docstate
 
-Go CLI that lists and lints numbered design docs (`docs/specs/NNN[NN]-slug.md`) and shows which state each one is in. Binary `specs`, module `github.com/dotsem/docstate`. An `adr` command is planned in the same module (see [ROADMAP.md](ROADMAP.md)); nothing is generalized for it before it exists.
+Go CLI that lists and lints numbered design docs (`docs/specs/NNN[NN]-slug.md`) and shows which state each one is in. Binary `specstate`, module `github.com/dotsem/docstate`. An `adrstate` command is planned in the same module (see [ROADMAP.md](ROADMAP.md)); nothing is generalized for it before it exists.
 
 ## CRITICAL INSTRUCTIONS
 
@@ -29,7 +29,7 @@ Go CLI that lists and lints numbered design docs (`docs/specs/NNN[NN]-slug.md`) 
 
 | Path | Responsibility |
 | :--- | :--- |
-| `cmd/specs/main.go` | Entry point only: `os.Getwd`, `cli.Run`, `os.Exit` |
+| `cmd/specstate/main.go` | Entry point only: `os.Getwd`, `cli.Run`, `os.Exit` |
 | `internal/cli` | Flags, subcommand dispatch, exit codes, `Version` (set via ldflags) |
 | `internal/find` | The only file I/O: locate the spec directory, load and sort specs |
 | `internal/spec` | Pure: `Parse` (header scan), `Lint` (structural checks), `Spec` type |
@@ -67,7 +67,7 @@ Go CLI that lists and lints numbered design docs (`docs/specs/NNN[NN]-slug.md`) 
 
 | Action | Command |
 | :--- | :--- |
-| Run | `just run` (`go run ./cmd/specs/`) |
+| Run | `just run` (`go run ./cmd/specstate/`) |
 | Format | `just fmt` |
 | Lint | `just lint` |
 | Test | `just test` |

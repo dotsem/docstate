@@ -36,12 +36,12 @@ func version() string {
 	return Version
 }
 
-// Run executes the specs command. cwd is where the spec directory lookup starts.
+// Run executes the specstate command. cwd is where the spec directory lookup starts.
 func Run(args []string, cwd string, stdout, stderr io.Writer) int {
-	fs := pflag.NewFlagSet("specs", pflag.ContinueOnError)
+	fs := pflag.NewFlagSet("specstate", pflag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintln(stderr, "usage: specs [-s status] [--json] [--dir path]\n       specs lint [--dir path]\n       specs --version")
+		_, _ = fmt.Fprintln(stderr, "usage: specstate [-s status] [--json] [--dir path]\n       specstate lint [--dir path]\n       specstate --version")
 		_, _ = fmt.Fprint(stderr, fs.FlagUsages())
 	}
 	status := fs.StringP("status", "s", "", "only specs whose status starts with this (case-insensitive)")
@@ -55,7 +55,7 @@ func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 		return ExitUsage
 	}
 	if *showVersion {
-		_, err := fmt.Fprintf(stdout, "specs %s\n", version())
+		_, err := fmt.Fprintf(stdout, "specstate %s\n", version())
 		if err != nil {
 			return fail(stderr, err)
 		}
@@ -116,7 +116,7 @@ func execute(o options, cwd string, stdout, stderr io.Writer) int {
 
 // fail reports err on stderr. A failed write has nowhere left to be reported.
 func fail(stderr io.Writer, err error) int {
-	_, _ = fmt.Fprintln(stderr, "specs:", err)
+	_, _ = fmt.Fprintln(stderr, "specstate:", err)
 	return ExitUsage
 }
 
